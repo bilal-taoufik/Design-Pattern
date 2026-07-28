@@ -1,0 +1,9 @@
+# Dépendances Node.js
+node_modules/
+
+# Fichiers générés par Vite
+dist/
+
+# Cache npm local au projet
+.npm/
+.node_repl_history
