@@ -1,5 +1,6 @@
 import type { StorageStrategy } from "./strategy";
 import { VolatileStorage } from "./strategy";
+import { Observable } from "./observer";
 
 /** Configuration unique et partagée dans toute l'application. */
 export class AppConfig {
@@ -26,18 +27,20 @@ export class AppConfig {
 }
 
 /** Store global unique qui délègue le stockage à une Strategy. */
-export class AppStore {
+export class AppStore<State extends Record<string, unknown> = Record<string, unknown>> {
   private static instance: AppStore | undefined;
   private strategy: StorageStrategy = new VolatileStorage();
+  private state = {} as State;
+  public readonly changes = new Observable<State>(this.state);
 
   private constructor() {}
 
-  public static getInstance(): AppStore {
+  public static getInstance<State extends Record<string, unknown> = Record<string, unknown>>(): AppStore<State> {
     if (AppStore.instance === undefined) {
       AppStore.instance = new AppStore();
     }
 
-    return AppStore.instance;
+    return AppStore.instance as AppStore<State>;
   }
 
   public setStrategy(strategy: StorageStrategy): void {
@@ -45,18 +48,27 @@ export class AppStore {
   }
 
   public getState<T>(key: string): Promise<T | undefined> {
-    return this.strategy.get<T>(key);
+    const value = this.state[key] as T | undefined;
+    return value === undefined ? this.strategy.get<T>(key) : Promise.resolve(value);
   }
 
-  public setState<T>(key: string, value: T): Promise<void> {
-    return this.strategy.set(key, value);
+  public async setState<Key extends keyof State>(key: Key, value: State[Key]): Promise<void> {
+    this.state = { ...this.state, [key]: value };
+    this.changes.next(this.state);
+    await this.strategy.set(String(key), value);
   }
 
-  public removeState(key: string): Promise<void> {
-    return this.strategy.remove(key);
+  public async removeState(key: keyof State): Promise<void> {
+    const state = { ...this.state };
+    delete state[key];
+    this.state = state;
+    this.changes.next(this.state);
+    await this.strategy.remove(String(key));
   }
 
-  public clear(): Promise<void> {
-    return this.strategy.clear();
+  public async clear(): Promise<void> {
+    this.state = {} as State;
+    this.changes.next(this.state);
+    await this.strategy.clear();
   }
 }

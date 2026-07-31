@@ -78,6 +78,22 @@ h1 {
   cursor: pointer;
 }
 
+.link-button { display: inline-block; text-decoration: none; }
+.secondary, .danger { padding: 10px 16px; border: 0; border-radius: 6px; cursor: pointer; }
+.secondary { margin-top: 16px; color: #1f2937; background: #e5e7eb; }
+.danger { color: white; background: #dc2626; }
+.todo-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: start; }
+.todo-form input { min-width: 0; padding: 10px; border: 1px solid #9ca3af; border-radius: 6px; font: inherit; }
+.form-error { grid-column: 1 / -1; min-height: 20px; margin: 0; color: #dc2626; }
+.todo-list { display: grid; gap: 14px; margin-top: 24px; }
+.todo-list .card { display: flex; gap: 18px; align-items: center; }
+.todo-text { flex: 1; }
+.todo-text h2 { margin: 0 0 4px; font-size: 20px; }
+.todo-text p { margin: 0; color: #6b7280; }
+.todo-text.done { text-decoration: line-through; opacity: .6; }
+.empty { padding: 24px; text-align: center; color: #6b7280; }
+li { margin: 10px 0; }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -93,4 +109,6 @@ h1 {
     align-items: stretch;
     flex-direction: column;
   }
+  .todo-form { grid-template-columns: 1fr; }
+  .todo-list .card { align-items: flex-start; flex-wrap: wrap; }
 }
